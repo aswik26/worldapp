@@ -14,6 +14,7 @@ import { PostQuestionPage } from './pages/questions/PostQuestionPage';
 import { QuestionFeedPage } from './pages/questions/QuestionFeedPage';
 import { QuestionDetailsPage } from './pages/questions/QuestionDetailsPage';
 import { ServicesPage } from './pages/ServicesPage';
+import { ServiceGuidePage } from './pages/ServiceGuidePage';
 import {
   ExplorePage,
   AboutPage,
@@ -27,6 +28,7 @@ export function App() {
         <Route element={<MainLayout />}>
           <Route path="/" element={<HomePage />} />
           <Route path="/services" element={<ServicesPage />} />
+          <Route path="/services/guide/:slug" element={<ServiceGuidePage />} />
           <Route path="/questions" element={<QuestionFeedPage />} />
           <Route path="/questions/:id" element={<QuestionDetailsPage />} />
           <Route path="/explore" element={<ExplorePage />} />
