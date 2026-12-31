@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { MainLayout } from './layouts/MainLayout';
 import { DashboardLayout } from './layouts/DashboardLayout';
+import { AdminLayout } from './layouts/AdminLayout';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/auth/LoginPage';
@@ -15,6 +16,7 @@ import { ConnectionsPage } from './pages/dashboard/ConnectionsPage';
 import { MessagesPage } from './pages/dashboard/MessagesPage';
 import { NotificationsPage } from './pages/dashboard/NotificationsPage';
 import { ProfilePage } from './pages/dashboard/ProfilePage';
+import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 import { PostQuestionPage } from './pages/questions/PostQuestionPage';
 import { QuestionFeedPage } from './pages/questions/QuestionFeedPage';
 import { QuestionDetailsPage } from './pages/questions/QuestionDetailsPage';
@@ -61,6 +63,20 @@ export function App() {
           <Route path="/dashboard/messages" element={<MessagesPage />} />
           <Route path="/dashboard/notifications" element={<NotificationsPage />} />
           <Route path="/dashboard/profile" element={<ProfilePage />} />
+        </Route>
+
+        <Route
+          element={
+            <ProtectedRoute allowedRoles={['admin']}>
+              <AdminLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route path="/admin" element={<AdminDashboardPage />} />
+          <Route path="/admin/users" element={<AdminDashboardPage />} />
+          <Route path="/admin/questions" element={<AdminDashboardPage />} />
+          <Route path="/admin/categories" element={<AdminDashboardPage />} />
+          <Route path="/admin/reports" element={<AdminDashboardPage />} />
         </Route>
       </Routes>
     </BrowserRouter>
