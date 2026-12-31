@@ -17,6 +17,10 @@ import { MessagesPage } from './pages/dashboard/MessagesPage';
 import { NotificationsPage } from './pages/dashboard/NotificationsPage';
 import { ProfilePage } from './pages/dashboard/ProfilePage';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
+import { AdminUsersPage } from './pages/admin/AdminUsersPage';
+import { AdminQuestionsPage } from './pages/admin/AdminQuestionsPage';
+import { AdminCategoriesPage } from './pages/admin/AdminCategoriesPage';
+import { AdminReportsPage } from './pages/admin/AdminReportsPage';
 import { PostQuestionPage } from './pages/questions/PostQuestionPage';
 import { QuestionFeedPage } from './pages/questions/QuestionFeedPage';
 import { QuestionDetailsPage } from './pages/questions/QuestionDetailsPage';
@@ -73,10 +77,10 @@ export function App() {
           }
         >
           <Route path="/admin" element={<AdminDashboardPage />} />
-          <Route path="/admin/users" element={<AdminDashboardPage />} />
-          <Route path="/admin/questions" element={<AdminDashboardPage />} />
-          <Route path="/admin/categories" element={<AdminDashboardPage />} />
-          <Route path="/admin/reports" element={<AdminDashboardPage />} />
+          <Route path="/admin/users" element={<AdminUsersPage />} />
+          <Route path="/admin/questions" element={<AdminQuestionsPage />} />
+          <Route path="/admin/categories" element={<AdminCategoriesPage />} />
+          <Route path="/admin/reports" element={<AdminReportsPage />} />
         </Route>
       </Routes>
     </BrowserRouter>
