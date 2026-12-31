@@ -13,6 +13,7 @@ import { DashboardPage } from './pages/dashboard/DashboardPage';
 import { RequestsPage } from './pages/dashboard/RequestsPage';
 import { ConnectionsPage } from './pages/dashboard/ConnectionsPage';
 import { MessagesPage } from './pages/dashboard/MessagesPage';
+import { NotificationsPage } from './pages/dashboard/NotificationsPage';
 import { PostQuestionPage } from './pages/questions/PostQuestionPage';
 import { QuestionFeedPage } from './pages/questions/QuestionFeedPage';
 import { QuestionDetailsPage } from './pages/questions/QuestionDetailsPage';
@@ -57,7 +58,7 @@ export function App() {
           <Route path="/dashboard/requests" element={<RequestsPage />} />
           <Route path="/dashboard/connections" element={<ConnectionsPage />} />
           <Route path="/dashboard/messages" element={<MessagesPage />} />
-          <Route path="/dashboard/notifications" element={<DashboardPage />} />
+          <Route path="/dashboard/notifications" element={<NotificationsPage />} />
           <Route path="/dashboard/profile" element={<DashboardPage />} />
         </Route>
       </Routes>
