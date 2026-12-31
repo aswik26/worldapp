@@ -11,6 +11,7 @@ import { VerifyEmailPage } from './pages/auth/VerifyEmailPage';
 import { UnauthorizedPage } from './pages/UnauthorizedPage';
 import { DashboardPage } from './pages/dashboard/DashboardPage';
 import { ConnectionsPage } from './pages/dashboard/ConnectionsPage';
+import { MessagesPage } from './pages/dashboard/MessagesPage';
 import { PostQuestionPage } from './pages/questions/PostQuestionPage';
 import { QuestionFeedPage } from './pages/questions/QuestionFeedPage';
 import { QuestionDetailsPage } from './pages/questions/QuestionDetailsPage';
@@ -54,6 +55,7 @@ export function App() {
           <Route path="/questions/new" element={<PostQuestionPage />} />
           <Route path="/dashboard/requests" element={<DashboardPage />} />
           <Route path="/dashboard/connections" element={<ConnectionsPage />} />
+          <Route path="/dashboard/messages" element={<MessagesPage />} />
           <Route path="/dashboard/notifications" element={<DashboardPage />} />
           <Route path="/dashboard/profile" element={<DashboardPage />} />
         </Route>

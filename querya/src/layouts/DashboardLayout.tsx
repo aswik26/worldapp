@@ -25,6 +25,7 @@ const sidebarItems: SidebarItem[] = [
   { label: 'Questions', to: '/explore', icon: <MessageSquare className="w-4 h-4" /> },
   { label: 'Track Requests', to: '/dashboard/requests', icon: <Clock className="w-4 h-4" /> },
   { label: 'Connections', to: '/dashboard/connections', icon: <Users className="w-4 h-4" /> },
+  { label: 'Messages', to: '/dashboard/messages', icon: <MessageSquare className="w-4 h-4" /> },
   { label: 'Notifications', to: '/dashboard/notifications', icon: <Bell className="w-4 h-4" /> },
   { label: 'Profile', to: '/dashboard/profile', icon: <UserCircle className="w-4 h-4" /> },
 ];
