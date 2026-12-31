@@ -10,36 +10,65 @@ import {
   MessageSquare,
   Send,
   ThumbsUp,
+  CheckCircle2,
+  Edit3,
+  Trash2,
+  CornerDownRight,
+  ShieldCheck,
 } from 'lucide-react';
-import { Button, Card, CardContent, Badge, Textarea } from '../../components/ui';
+import { Button, Card, CardContent, Badge, Textarea, Input } from '../../components/ui';
 import { MOCK_FEED } from './QuestionFeedPage';
-
-interface AnswerItem {
-  id: string;
-  author: string;
-  role: string;
-  content: string;
-  timeAgo: string;
-  likes: number;
-}
+import { useAuth } from '../../contexts/AuthContext';
+import { getRoleLabel } from '../../utils/permissions';
+import {
+  createAnswer,
+  updateAnswer,
+  deleteAnswer,
+  createReply,
+  type AnswerItem,
+} from '../../services/answerService';
 
 export function QuestionDetailsPage() {
   const { id } = useParams<{ id: string }>();
+  const { user, role, isAuthenticated } = useAuth();
   const question = MOCK_FEED.find((q) => q.id === id) ?? MOCK_FEED[0];
   const related = MOCK_FEED.filter((q) => q.id !== question.id).slice(0, 2);
+
+  const currentUserId = user?.id || 'local-user';
+  const currentUserName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'You';
+  const currentUserRole = role ? getRoleLabel(role) : 'Citizen';
 
   const [isFollowing, setIsFollowing] = useState(false);
   const [copied, setCopied] = useState(false);
   const [answerText, setAnswerText] = useState('');
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editText, setEditText] = useState('');
+  const [replyingTo, setReplyingTo] = useState<string | null>(null);
+  const [replyText, setReplyText] = useState('');
+
   const [answers, setAnswers] = useState<AnswerItem[]>([
     {
       id: 'ans-1',
-      author: 'Dr. Kavita Rao',
-      role: 'Community Expert',
+      questionId: question.id,
+      authorId: 'expert-1',
+      authorName: 'Dr. Kavita Rao',
+      authorRole: 'Community Expert',
       content:
         'You will need a valid government-issued photo ID, proof of current address (utility bill or bank statement within 3 months), and your previous application receipt if applicable.',
-      timeAgo: '1 hour ago',
+      createdAt: '1 hour ago',
       likes: 7,
+      isHelpful: true,
+      replies: [
+        {
+          id: 'rep-1',
+          answerId: 'ans-1',
+          authorId: 'citizen-2',
+          authorName: 'Ananya R.',
+          authorRole: 'Citizen',
+          content: 'Thank you! Does a digital bank statement work?',
+          createdAt: '40 mins ago',
+        },
+      ],
     },
   ]);
 
@@ -49,21 +78,62 @@ export function QuestionDetailsPage() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const handlePostAnswer = (e: FormEvent) => {
+  const handlePostAnswer = async (e: FormEvent) => {
     e.preventDefault();
     if (!answerText.trim()) return;
-    setAnswers((prev) => [
-      ...prev,
-      {
-        id: `ans-${Date.now()}`,
-        author: 'You',
-        role: 'Community Member',
-        content: answerText.trim(),
-        timeAgo: 'Just now',
-        likes: 0,
-      },
-    ]);
+    const created = await createAnswer(
+      question.id,
+      answerText.trim(),
+      user?.id,
+      currentUserName,
+      currentUserRole as AnswerItem['authorRole']
+    );
+    setAnswers((prev) => [...prev, created]);
     setAnswerText('');
+  };
+
+  const handleSaveEdit = async (answerId: string) => {
+    if (!editText.trim()) return;
+    await updateAnswer(answerId, editText.trim());
+    setAnswers((prev) =>
+      prev.map((a) => (a.id === answerId ? { ...a, content: editText.trim() } : a))
+    );
+    setEditingId(null);
+    setEditText('');
+  };
+
+  const handleDeleteAnswer = async (answerId: string) => {
+    await deleteAnswer(answerId);
+    setAnswers((prev) => prev.filter((a) => a.id !== answerId));
+  };
+
+  const handleLike = (answerId: string) => {
+    setAnswers((prev) =>
+      prev.map((a) => (a.id === answerId ? { ...a, likes: a.likes + 1 } : a))
+    );
+  };
+
+  const handleToggleHelpful = (answerId: string) => {
+    setAnswers((prev) =>
+      prev.map((a) => (a.id === answerId ? { ...a, isHelpful: !a.isHelpful } : a))
+    );
+  };
+
+  const handlePostReply = async (e: FormEvent, answerId: string) => {
+    e.preventDefault();
+    if (!replyText.trim()) return;
+    const reply = await createReply(
+      answerId,
+      replyText.trim(),
+      user?.id,
+      currentUserName,
+      currentUserRole as AnswerItem['authorRole']
+    );
+    setAnswers((prev) =>
+      prev.map((a) => (a.id === answerId ? { ...a, replies: [...a.replies, reply] } : a))
+    );
+    setReplyText('');
+    setReplyingTo(null);
   };
 
   return (
@@ -75,8 +145,8 @@ export function QuestionDetailsPage() {
       </Link>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Main Question & Answers */}
         <div className="lg:col-span-2 space-y-6">
+          {/* Question Card */}
           <Card>
             <CardContent className="p-6 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -131,7 +201,6 @@ export function QuestionDetailsPage() {
 
               <p className="text-sm text-slate-700 leading-relaxed">{question.description}</p>
 
-              {/* Supporting Attachments */}
               <div className="pt-3 border-t border-slate-100">
                 <p className="text-xs font-semibold text-navy-900 mb-2">Supporting Attachments</p>
                 <div className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-100 text-xs text-slate-700">
@@ -142,43 +211,144 @@ export function QuestionDetailsPage() {
             </CardContent>
           </Card>
 
-          {/* Answers Section */}
+          {/* Answers & Discussion */}
           <Card>
             <CardContent className="p-6 space-y-5">
               <div className="flex items-center gap-2">
                 <MessageSquare className="w-5 h-5 text-royal-600" />
                 <h2 className="text-lg font-semibold text-navy-900">
-                  Answers &amp; Responses ({answers.length})
+                  Answers &amp; Discussion ({answers.length})
                 </h2>
               </div>
 
               <div className="space-y-4">
-                {answers.map((ans) => (
-                  <div
-                    key={ans.id}
-                    className="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2"
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-semibold text-navy-900">{ans.author}</span>
-                        <Badge variant="navy">{ans.role}</Badge>
-                      </div>
-                      <span className="text-xs text-slate-400">{ans.timeAgo}</span>
-                    </div>
-                    <p className="text-sm text-slate-700 leading-relaxed">{ans.content}</p>
-                    <button
-                      type="button"
-                      className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-royal-600"
+                {answers.map((ans) => {
+                  const isOwn = ans.authorId === currentUserId;
+                  const isExpert = ans.authorRole === 'Community Expert';
+                  return (
+                    <div
+                      key={ans.id}
+                      className={`p-4 rounded-xl border space-y-3 ${
+                        ans.isHelpful
+                          ? 'border-emerald-200 bg-emerald-50/30'
+                          : 'border-slate-200 bg-slate-50/50'
+                      }`}
                     >
-                      <ThumbsUp className="w-3.5 h-3.5" /> Helpful ({ans.likes})
-                    </button>
-                  </div>
-                ))}
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-semibold text-navy-900">{ans.authorName}</span>
+                          <Badge variant={isExpert ? 'primary' : 'default'}>
+                            {isExpert && <ShieldCheck className="w-3 h-3" />}
+                            {ans.authorRole}
+                          </Badge>
+                          {ans.isHelpful && <Badge variant="success">Helpful Answer</Badge>}
+                        </div>
+                        <span className="text-xs text-slate-400">{ans.createdAt}</span>
+                      </div>
+
+                      {editingId === ans.id ? (
+                        <div className="space-y-2">
+                          <Textarea
+                            rows={3}
+                            value={editText}
+                            onChange={(e) => setEditText(e.target.value)}
+                          />
+                          <div className="flex gap-2">
+                            <Button size="sm" onClick={() => handleSaveEdit(ans.id)}>
+                              Save
+                            </Button>
+                            <Button size="sm" variant="ghost" onClick={() => setEditingId(null)}>
+                              Cancel
+                            </Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <p className="text-sm text-slate-700 leading-relaxed">{ans.content}</p>
+                      )}
+
+                      {/* Answer Actions */}
+                      <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => handleLike(ans.id)}
+                          className="inline-flex items-center gap-1 font-medium hover:text-royal-600"
+                        >
+                          <ThumbsUp className="w-3.5 h-3.5" /> Like ({ans.likes})
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleToggleHelpful(ans.id)}
+                          className="inline-flex items-center gap-1 font-medium hover:text-emerald-600"
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          {ans.isHelpful ? 'Marked Helpful' : 'Mark Helpful'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setReplyingTo(replyingTo === ans.id ? null : ans.id)}
+                          className="inline-flex items-center gap-1 font-medium hover:text-navy-900"
+                        >
+                          <CornerDownRight className="w-3.5 h-3.5" /> Reply
+                        </button>
+                        {isOwn && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingId(ans.id);
+                                setEditText(ans.content);
+                              }}
+                              className="inline-flex items-center gap-1 font-medium hover:text-royal-600"
+                            >
+                              <Edit3 className="w-3.5 h-3.5" /> Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteAnswer(ans.id)}
+                              className="inline-flex items-center gap-1 font-medium text-red-600 hover:text-red-700"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" /> Delete
+                            </button>
+                          </>
+                        )}
+                      </div>
+
+                      {/* Nested Replies */}
+                      {ans.replies.length > 0 && (
+                        <div className="pl-4 border-l-2 border-slate-200 space-y-2 mt-2">
+                          {ans.replies.map((rep) => (
+                            <div key={rep.id} className="text-xs bg-white p-2.5 rounded-lg border border-slate-100">
+                              <div className="flex items-center justify-between mb-1">
+                                <span className="font-semibold text-navy-900">{rep.authorName}</span>
+                                <span className="text-slate-400">{rep.createdAt}</span>
+                              </div>
+                              <p className="text-slate-600">{rep.content}</p>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {replyingTo === ans.id && (
+                        <form onSubmit={(e) => handlePostReply(e, ans.id)} className="flex gap-2 pt-2">
+                          <Input
+                            placeholder="Write a reply..."
+                            value={replyText}
+                            onChange={(e) => setReplyText(e.target.value)}
+                          />
+                          <Button type="submit" size="sm">
+                            Reply
+                          </Button>
+                        </form>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
 
-              <form onSubmit={handlePostAnswer} className="space-y-3 pt-2 border-t border-slate-100">
+              {/* Submit Answer Form */}
+              <form onSubmit={handlePostAnswer} className="space-y-3 pt-3 border-t border-slate-100">
                 <Textarea
-                  label="Write an Answer"
+                  label={isAuthenticated ? 'Write an Answer' : 'Write an Answer (Sign in recommended)'}
                   rows={3}
                   placeholder="Share clear, helpful guidance..."
                   value={answerText}
