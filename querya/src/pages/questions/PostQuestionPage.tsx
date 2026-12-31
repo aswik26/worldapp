@@ -22,6 +22,7 @@ import {
 import { SERVICE_CATEGORIES } from '../../data/mockLandingData';
 import { useAuth } from '../../contexts/AuthContext';
 import { submitQuestion } from '../../services/questionService';
+import { validateFileUpload, sanitizeInput } from '../../utils/validation';
 
 export function PostQuestionPage() {
   const { user } = useAuth();
@@ -38,6 +39,14 @@ export function PostQuestionPage() {
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files) return;
     const selected = Array.from(e.target.files);
+    for (const file of selected) {
+      const validationError = validateFileUpload(file);
+      if (validationError) {
+        setError(validationError);
+        return;
+      }
+    }
+    setError('');
     setFiles((prev) => [...prev, ...selected].slice(0, 5));
   };
 
@@ -77,10 +86,10 @@ export function PostQuestionPage() {
     setIsLoading(true);
     try {
       const result = await submitQuestion({
-        title: title.trim(),
-        description: description.trim(),
+        title: sanitizeInput(title),
+        description: sanitizeInput(description),
         category,
-        location: location.trim(),
+        location: sanitizeInput(location),
         tags,
         files,
         userId: user?.id,
