@@ -11,6 +11,8 @@ import { VerifyEmailPage } from './pages/auth/VerifyEmailPage';
 import { UnauthorizedPage } from './pages/UnauthorizedPage';
 import { DashboardPage } from './pages/dashboard/DashboardPage';
 import { PostQuestionPage } from './pages/questions/PostQuestionPage';
+import { QuestionFeedPage } from './pages/questions/QuestionFeedPage';
+import { QuestionDetailsPage } from './pages/questions/QuestionDetailsPage';
 import { ServicesPage } from './pages/ServicesPage';
 import {
   ExplorePage,
@@ -25,6 +27,8 @@ export function App() {
         <Route element={<MainLayout />}>
           <Route path="/" element={<HomePage />} />
           <Route path="/services" element={<ServicesPage />} />
+          <Route path="/questions" element={<QuestionFeedPage />} />
+          <Route path="/questions/:id" element={<QuestionDetailsPage />} />
           <Route path="/explore" element={<ExplorePage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
