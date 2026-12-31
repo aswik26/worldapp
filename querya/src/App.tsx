@@ -10,8 +10,8 @@ import { ResetPasswordPage } from './pages/auth/ResetPasswordPage';
 import { VerifyEmailPage } from './pages/auth/VerifyEmailPage';
 import { UnauthorizedPage } from './pages/UnauthorizedPage';
 import { DashboardPage } from './pages/dashboard/DashboardPage';
+import { ServicesPage } from './pages/ServicesPage';
 import {
-  ServicesPage,
   ExplorePage,
   AboutPage,
   ContactPage,
